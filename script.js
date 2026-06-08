@@ -9,6 +9,7 @@ const fileList = document.getElementById('file-list');
 const mergeBtn = document.getElementById('merge-btn');
 const clearBtn = document.getElementById('clear-btn');
 const statusDiv = document.getElementById('status');
+const outputFilenameInput = document.getElementById('output-filename'); // 追加
 
 // --- イベントリスナーの設定 ---
 
@@ -63,6 +64,7 @@ function updateUI() {
     if (selectedFiles.length === 0) {
         fileListContainer.style.display = 'none';
         statusDiv.style.display = 'none';
+        if (outputFilenameInput) outputFilenameInput.value = ''; // ファイル名入力欄もリセット
         return;
     }
     
@@ -71,10 +73,9 @@ function updateUI() {
     selectedFiles.forEach((file, index) => {
         const li = document.createElement('li');
         li.className = 'file-item';
-        li.draggable = true; // ドラッグ可能にする
+        li.draggable = true;
         li.dataset.index = index;
         
-        // 最初の要素なら「上へ」を無効、最後の要素なら「下へ」を無効にする判定
         const isFirst = index === 0;
         const isLast = index === selectedFiles.length - 1;
 
@@ -90,9 +91,7 @@ function updateUI() {
             </div>
         `;
         
-        // ドラッグ＆ドロップによる並び替えイベントの登録
         setupDragAndDropForSort(li);
-        
         fileList.appendChild(li);
     });
 }
@@ -100,10 +99,8 @@ function updateUI() {
 // ボタンでの順番変更ロジック
 window.moveOrder = function(index, direction) {
     const targetIndex = index + direction;
-    // 範囲外チェック
     if (targetIndex < 0 || targetIndex >= selectedFiles.length) return;
     
-    // 配列の要素を入れ替え
     const temp = selectedFiles[index];
     selectedFiles[index] = selectedFiles[targetIndex];
     selectedFiles[targetIndex] = temp;
@@ -147,7 +144,6 @@ function setupDragAndDropForSort(item) {
     });
 
     item.addEventListener('drop', () => {
-        // ドロップ後のDOMの並び順に合わせて配列を再構成
         const newOrder = [...fileList.querySelectorAll('.file-item')].map(li => 
             selectedFiles[parseInt(li.dataset.index)]
         );
@@ -179,9 +175,22 @@ async function mergePDFs() {
         const mergedPdfBytes = await mergedPdf.save();
         const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
         const url = URL.createObjectURL(blob);
+        
+        // 【修正】ファイル名の決定ロジック
+        let filename = outputFilenameInput.value.trim();
+        if (!filename) {
+            filename = 'merged_document'; // 入力がない場合はデフォルト名
+        } else {
+            // ユーザーが「.pdf」まで手入力してしまった場合に備えて末尾を削除
+            if (filename.toLowerCase().endsWith('.pdf')) {
+                filename = filename.slice(0, -4);
+            }
+        }
+        const finalDownloadName = `${filename}.pdf`;
+
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'merged_document.pdf';
+        a.download = finalDownloadName; // 決定したファイル名をセット
         document.body.appendChild(a);
         a.click();
         

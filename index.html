@@ -23,6 +23,12 @@
             <h3>選択されたファイル（ドラッグで順序入れ替え可能）</h3>
             <ul id="file-list" class="file-list"></ul>
             
+            <div class="filename-setting">
+                <label for="output-filename">出力ファイル名（任意）:</label>
+                <input type="text" id="output-filename" placeholder="merged_document" autocomplete="off">
+                <span>.pdf</span>
+            </div>
+            
             <div class="actions">
                 <button id="clear-btn" class="btn btn-secondary">全消去</button>
                 <button id="merge-btn" class="btn btn-primary">PDFを結合してダウンロード</button>
