@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF結合ツール (PDF Merger)</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>PDF結合ツール</h1>
+        <p class="subtitle">複数のPDFファイルを1つにまとめます（ブラウザ内で安全に処理されます）</p>
+
+        <div id="drop-zone" class="drop-zone">
+            <p>ここにPDFファイルをドラッグ＆ドロップ</p>
+            <p>または</p>
+            <label for="file-input" class="file-label">ファイルを選択</label>
+            <input type="file" id="file-input" accept=".pdf" multiple defer>
+        </div>
+
+        <div id="file-list-container" class="file-list-container" style="display: none;">
+            <h3>選択されたファイル（ドラッグで順序入れ替え可能）</h3>
+            <ul id="file-list" class="file-list"></ul>
+            
+            <div class="actions">
+                <button id="clear-btn" class="btn btn-secondary">全消去</button>
+                <button id="merge-btn" class="btn btn-primary">PDFを結合してダウンロード</button>
+            </div>
+        </div>
+
+        <div id="status" class="status" style="display: none;"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
