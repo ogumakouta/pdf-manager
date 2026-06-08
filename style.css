@@ -178,3 +178,102 @@ h1 {
     background-color: #e8f8f5;
     color: #2ecc71;
 }
+
+/* ファイルリスト（レイアウト調整版） */
+.file-list-container {
+    margin-top: 25px;
+    text-align: left;
+}
+
+.file-list-container h3 {
+    font-size: 1rem;
+    color: #34495e;
+    margin-bottom: 10px;
+}
+
+.file-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background-color: #fff;
+    border-bottom: 1px solid #eee;
+    cursor: grab;
+}
+
+.file-item:active {
+    cursor: grabbing;
+}
+
+.file-item.dragging {
+    opacity: 0.4;
+    background-color: #f1f2f6;
+}
+
+.file-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 70%;
+}
+
+.drag-handle {
+    color: #a4b0be;
+    cursor: grab;
+    font-size: 1.1rem;
+    user-select: none;
+}
+
+.file-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.file-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* 順番変更ボタン */
+.order-btn {
+    background-color: #f1f2f6;
+    border: 1px solid #dcdde1;
+    border-radius: 3px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    color: #2f3542;
+    transition: background-color 0.1s;
+}
+
+.order-btn:hover:not(:disabled) {
+    background-color: #e1e2e6;
+}
+
+.order-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.remove-btn {
+    background: none;
+    border: none;
+    color: #e74c3c;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 1.3rem;
+    padding: 0 5px;
+    line-height: 1;
+}

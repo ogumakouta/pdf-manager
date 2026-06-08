@@ -12,7 +12,6 @@ const statusDiv = document.getElementById('status');
 
 // --- イベントリスナーの設定 ---
 
-// ドラッグ＆ドロップの視覚効果
 dropZone.addEventListener('dragover', (e) => {
     e.preventDefault();
     dropZone.classList.add('drag-over');
@@ -28,7 +27,6 @@ dropZone.addEventListener('drop', (e) => {
     handleFiles(e.dataTransfer.files);
 });
 
-// クリックでファイル選択
 dropZone.addEventListener('click', () => {
     fileInput.click();
 });
@@ -37,18 +35,15 @@ fileInput.addEventListener('change', (e) => {
     handleFiles(e.target.files);
 });
 
-// 全消去ボタン
 clearBtn.addEventListener('click', () => {
     selectedFiles = [];
     updateUI();
 });
 
-// 結合ボタン
 mergeBtn.addEventListener('click', mergePDFs);
 
 // --- 関数定義 ---
 
-// 入力されたファイルを配列に追加
 function handleFiles(files) {
     for (let file of files) {
         if (file.type === 'application/pdf') {
@@ -58,7 +53,7 @@ function handleFiles(files) {
         }
     }
     updateUI();
-    fileInput.value = ''; // 同じファイルを再度選択できるようにリセット
+    fileInput.value = '';
 }
 
 // UI（ファイルリスト）の更新
@@ -76,12 +71,23 @@ function updateUI() {
     selectedFiles.forEach((file, index) => {
         const li = document.createElement('li');
         li.className = 'file-item';
-        li.draggable = true; // 並び替え用にドラッグ可能にする
+        li.draggable = true; // ドラッグ可能にする
         li.dataset.index = index;
         
+        // 最初の要素なら「上へ」を無効、最後の要素なら「下へ」を無効にする判定
+        const isFirst = index === 0;
+        const isLast = index === selectedFiles.length - 1;
+
         li.innerHTML = `
-            <span class="file-name">${file.name}</span>
-            <button class="remove-btn" onclick="removeFile(${index})">&times;</button>
+            <div class="file-info">
+                <span class="drag-handle">☰</span>
+                <span class="file-name" title="${file.name}">${file.name}</span>
+            </div>
+            <div class="file-controls">
+                <button class="order-btn" onclick="moveOrder(${index}, -1)" ${isFirst ? 'disabled' : ''}>▲</button>
+                <button class="order-btn" onclick="moveOrder(${index}, 1)" ${isLast ? 'disabled' : ''}>▼</button>
+                <button class="remove-btn" onclick="removeFile(${index})">&times;</button>
+            </div>
         `;
         
         // ドラッグ＆ドロップによる並び替えイベントの登録
@@ -91,13 +97,26 @@ function updateUI() {
     });
 }
 
-// 特定のファイルをリストから削除
+// ボタンでの順番変更ロジック
+window.moveOrder = function(index, direction) {
+    const targetIndex = index + direction;
+    // 範囲外チェック
+    if (targetIndex < 0 || targetIndex >= selectedFiles.length) return;
+    
+    // 配列の要素を入れ替え
+    const temp = selectedFiles[index];
+    selectedFiles[index] = selectedFiles[targetIndex];
+    selectedFiles[targetIndex] = temp;
+    
+    updateUI();
+};
+
 window.removeFile = function(index) {
     selectedFiles.splice(index, 1);
     updateUI();
 };
 
-// リストアイテムのドラッグ＆ドロップ並び替えロジック
+// ドラッグ＆ドロップによる並び替えロジック
 function setupDragAndDropForSort(item) {
     item.addEventListener('dragstart', (e) => {
         item.classList.add('dragging');
@@ -111,9 +130,10 @@ function setupDragAndDropForSort(item) {
     item.addEventListener('dragover', (e) => {
         e.preventDefault();
         const draggingItem = document.querySelector('.dragging');
+        if (!draggingItem) return;
+        
         const siblings = [...fileList.querySelectorAll('.file-item:not(.dragging)')];
         
-        // マウス位置に最も近い兄弟要素を探す
         const nextSibling = siblings.find(sibling => {
             const box = sibling.getBoundingClientRect();
             return e.clientY <= box.top + box.height / 2;
@@ -126,13 +146,13 @@ function setupDragAndDropForSort(item) {
         }
     });
 
-    // ドロップ時に配列のデータを並び替える
     item.addEventListener('drop', () => {
+        // ドロップ後のDOMの並び順に合わせて配列を再構成
         const newOrder = [...fileList.querySelectorAll('.file-item')].map(li => 
             selectedFiles[parseInt(li.dataset.index)]
         );
         selectedFiles = newOrder;
-        updateUI(); // インデックスとUIを同期
+        updateUI(); 
     });
 }
 
@@ -147,25 +167,16 @@ async function mergePDFs() {
     mergeBtn.disabled = true;
 
     try {
-        // 新しいPDFドキュメントを作成
         const mergedPdf = await PDFLib.PDFDocument.create();
 
-        // 選択されたファイルを順番に処理
         for (const file of selectedFiles) {
             const arrayBuffer = await file.arrayBuffer();
             const pdf = await PDFLib.PDFDocument.load(arrayBuffer);
-            
-            // 読み込んだPDFの全ページを取得
             const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
-            
-            // 新しいPDFにページを追加
             copiedPages.forEach((page) => mergedPdf.addPage(page));
         }
 
-        // 結合データを保存してバイト配列化
         const mergedPdfBytes = await mergedPdf.save();
-
-        // ダウンロード処理
         const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -174,7 +185,6 @@ async function mergePDFs() {
         document.body.appendChild(a);
         a.click();
         
-        // クリーンアップ
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
 
